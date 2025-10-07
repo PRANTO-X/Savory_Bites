@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservations | Savory Bites</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D4AF37',
+                        accent: '#A52A2A',
+                        dark: '#1a1a1a',
+                        light: '#f5f5f5'
+                    },
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'fadeIn': 'fadeIn 0.8s ease-in-out',
+                        'slideUp': 'slideUp 0.8s ease-out',
+                        'slideInLeft': 'slideInLeft 0.8s ease-out',
+                        'slideInRight': 'slideInRight 0.8s ease-out'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .scroll-animate.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        
+        .gradient-overlay {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), rgba(0,0,0,0.9));
+        }
+        
+        .text-overlay {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .reservation-form input, 
+        .reservation-form select, 
+        .reservation-form textarea {
+            transition: all 0.3s ease;
+        }
+        
+        .reservation-form input:focus, 
+        .reservation-form select:focus, 
+        .reservation-form textarea:focus {
+            border-color: #8B4513;
+            box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.1);
+        }
+        
+        .time-slot {
+            transition: all 0.3s ease;
+        }
+        
+        .time-slot:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .time-slot.selected {
+            background-color: #8B4513;
+            color: white;
+        }
+    </style>
+</head>
+<body class="font-sans text-dark bg-light">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-sm shadow-sm transition-all duration-300">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl font-serif font-bold text-primary">Savory<span class="text-secondary">Bites</span></a>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-dark hover:text-primary transition-colors duration-300">Home</a>
+                    <a href="menu.html" class="text-dark hover:text-primary transition-colors duration-300">Menu</a>
+                    <a href="about.html" class="text-dark hover:text-primary transition-colors duration-300">About</a>
+                    <a href="reservations.html" class="text-primary font-medium border-b-2 border-primary pb-1">Reservations</a>
+                    <a href="gallery.html" class="text-dark hover:text-primary transition-colors duration-300">Gallery</a>
+                    <a href="contact.html" class="text-dark hover:text-primary transition-colors duration-300">Contact</a>
+                </div>
+                
+                <div class="hidden md:flex space-x-4">
+                    <a href="reservations.html" class="bg-primary text-white px-5 py-2 rounded-full hover:bg-accent transition-colors duration-300">Reserve Table</a>
+                    <a href="order.html" class="bg-secondary text-dark px-5 py-2 rounded-full hover:bg-yellow-500 transition-colors duration-300">Order Online</a>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-dark focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 py-4 border-t border-gray-200">
+                <div class="flex flex-col space-y-4">
+                    <a href="index.html" class="text-dark hover:text-primary transition-colors duration-300">Home</a>
+                    <a href="menu.html" class="text-dark hover:text-primary transition-colors duration-300">Menu</a>
+                    <a href="about.html" class="text-dark hover:text-primary transition-colors duration-300">About</a>
+                    <a href="reservations.html" class="text-primary font-medium">Reservations</a>
+                    <a href="gallery.html" class="text-dark hover:text-primary transition-colors duration-300">Gallery</a>
+                    <a href="contact.html" class="text-dark hover:text-primary transition-colors duration-300">Contact</a>
+                    <div class="pt-2 flex space-x-4">
+                        <a href="reservations.html" class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition-colors duration-300">Reserve Table</a>
+                        <a href="order.html" class="bg-secondary text-dark px-4 py-2 rounded-full text-sm hover:bg-yellow-500 transition-colors duration-300">Order Online</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Reservations Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-40 md:pb-28 flex items-center justify-center text-white overflow-hidden">
+        <div class="absolute inset-0 gradient-overlay"></div>
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center parallax"></div>
+        
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-6 scroll-animate text-overlay">
+            <h1 class="text-4xl md:text-6xl font-serif font-bold mb-6 animate-slideUp">Table <span class="text-secondary">Reservations</span></h1>
+            <p class="text-lg md:text-xl mb-10 max-w-2xl mx-auto animate-slideUp">Secure your spot for an unforgettable dining experience at Savory Bites.</p>
+            <div class="animate-slideUp">
+                <a href="#reservation-form" class="bg-primary hover:bg-accent text-white px-8 py-4 rounded-full text-lg font-medium transition-all duration-300 transform hover:scale-105 shadow-lg">Book Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation Form Section -->
+    <section id="reservation-form" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-12 scroll-animate">
+                    <h2 class="text-4xl font-serif font-bold text-dark mb-4">Make a Reservation</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">Fill out the form below to reserve your table. We'll confirm your booking within 24 hours.</p>
+                </div>
+                
+                <div class="bg-light rounded-2xl p-8 reservation-form scroll-animate">
+                    <form id="booking-form">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label for="date" class="block text-dark font-medium mb-2">Date <span class="text-accent">*</span></label>
+                                <input type="date" id="date" name="date" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20" required>
+                            </div>
+                            
+                            <div>
+                                <label for="party-size" class="block text-dark font-medium mb-2">Party Size <span class="text-accent">*</span></label>
+                                <select id="party-size" name="party-size" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20" required>
+                                    <option value="" disabled selected>Select number of guests</option>
+                                    <option value="1">1 person</option>
+                                    <option value="2">2 people</option>
+                                    <option value="3">3 people</option>
+                                    <option value="4">4 people</option>
+                                    <option value="5">5 people</option>
+                                    <option value="6">6 people</option>
+                                    <option value="7">7 people</option>
+                                    <option value="8">8 people</option>
+                                    <option value="9">9+ people (Large group)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-dark font-medium mb-2">Preferred Time <span class="text-accent">*</span></label>
+                            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                                <button type="button" class="time-slot bg-white border border-gray-300 py-3 rounded-lg text-center hover:bg-primary/10">5:00 PM</button>
+                                <button type="button" class="time-slot bg-white border border-gray-300 py-3 rounded-lg text-center hover:bg-primary/10">5:30 PM</button>
+                                <button type="button" class="time-slot bg-white border border-gray-300 py-3 rounded-lg text-center hover:bg-primary/10">6:00 PM</button>
+                                <button type="button" class="time-slot bg-white border border-gray-300 py-3 rounded-lg text-center hover:bg-primary/10">6:30 PM</button>
+                                <button type="button" class="time-slot bg-white border border-gray-300 py-3 rounded-lg text-center hover:bg-primary/10">7:00 PM</button>
+                                <button type="button" class="time-slot bg-white border border-gray-300 py-3 rounded-lg text-center hover:bg-primary/10">7:30 PM</button>
+                                <button type="button" class="time-slot bg-white border border-gray-300 py-3 rounded-lg text-center hover:bg-primary/10">8:00 PM</button>
+                                <button type="button" class="time-slot bg-white border border-gray-300 py-3 rounded-lg text-center hover:bg-primary/10">8:30 PM</button>
+                                <button type="button" class="time-slot bg-white border border-gray-300 py-3 rounded-lg text-center hover:bg-primary/10">9:00 PM</button>
+                                <button type="button" class="time-slot bg-white border border-gray-300 py-3 rounded-lg text-center hover:bg-primary/10">9:30 PM</button>
+                            </div>
+                            <input type="hidden" id="selected-time" name="selected-time" required>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label for="first-name" class="block text-dark font-medium mb-2">First Name <span class="text-accent">*</span></label>
+                                <input type="text" id="first-name" name="first-name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20" required>
+                            </div>
+                            
+                            <div>
+                                <label for="last-name" class="block text-dark font-medium mb-2">Last Name <span class="text-accent">*</span></label>
+                                <input type="text" id="last-name" name="last-name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20" required>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label for="email" class="block text-dark font-medium mb-2">Email <span class="text-accent">*</span></label>
+                                <input type="email" id="email" name="email" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20" required>
+                            </div>
+                            
+                            <div>
+                                <label for="phone" class="block text-dark font-medium mb-2">Phone Number <span class="text-accent">*</span></label>
+                                <input type="tel" id="phone" name="phone" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label for="special-requests" class="block text-dark font-medium mb-2">Special Requests</label>
+                            <textarea id="special-requests" name="special-requests" rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Dietary restrictions, allergies, special occasions, etc."></textarea>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <div class="flex items-start">
+                                <input type="checkbox" id="terms" name="terms" class="mt-1 mr-3" required>
+                                <label for="terms" class="text-gray-700">I agree to the <a href="#" class="text-primary hover:underline">reservation policy</a> and understand that my table will be held for 15 minutes past the reserved time.</label>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="bg-primary hover:bg-accent text-white px-8 py-4 rounded-full text-lg font-medium transition-colors duration-300 w-full md:w-auto">Complete Reservation</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation Info Section -->
+    <section class="py-20 bg-light">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">Reservation Information</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Everything you need to know about booking with us.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-2xl shadow-lg scroll-animate">
+                    <div class="text-primary text-2xl mb-4">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-dark mb-3">Reservation Hours</h3>
+                    <ul class="text-gray-600 space-y-2">
+                        <li class="flex justify-between">
+                            <span>Monday - Thursday</span>
+                            <span>5:00 PM - 9:30 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Friday - Saturday</span>
+                            <span>5:00 PM - 10:30 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Sunday</span>
+                            <span>4:00 PM - 8:30 PM</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl shadow-lg scroll-animate">
+                    <div class="text-primary text-2xl mb-4">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-dark mb-3">Party Size</h3>
+                    <p class="text-gray-600 mb-4">We accommodate parties of various sizes:</p>
+                    <ul class="text-gray-600 space-y-2">
+                        <li>Standard tables: 2-6 guests</li>
+                        <li>Private dining: 7-20 guests</li>
+                        <li>Large groups: 20+ guests (contact us)</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl shadow-lg scroll-animate">
+                    <div class="text-primary text-2xl mb-4">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-dark mb-3">Booking Policy</h3>
+                    <ul class="text-gray-600 space-y-2">
+                        <li>Reservations held for 15 minutes</li>
+                        <li>24-hour cancellation policy</li>
+                        <li>Credit card may be required for large parties</li>
+                        <li>Special events may have different policies</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Special Occasions Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="scroll-animate">
+                    <h2 class="text-4xl font-serif font-bold text-dark mb-6">Celebrating a Special Occasion?</h2>
+                    <p class="text-lg text-gray-600 mb-6">Make your celebration even more memorable with our special occasion services. Whether it's an anniversary, birthday, or other milestone, we'll help make it extraordinary.</p>
+                    <p class="text-lg text-gray-600 mb-8">We offer customized menus, special decorations, cake service, and dedicated staff to ensure your event is seamless and unforgettable.</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <i class="fas fa-check text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">Complimentary dessert for birthday celebrations</span>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-check text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">Custom menu options available</span>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-check text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">Special table decorations upon request</span>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-check text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">Private dining area for larger parties</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <a href="contact.html" class="bg-primary hover:bg-accent text-white px-6 py-3 rounded-full font-medium transition-colors duration-300">Contact Us for Events</a>
+                    </div>
+                </div>
+                
+                <div class="relative scroll-animate">
+                    <div class="bg-[url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80')] bg-cover bg-center h-96 lg:h-[500px] rounded-2xl shadow-lg"></div>
+                    <div class="absolute -bottom-6 -right-6 bg-secondary text-dark p-6 rounded-2xl shadow-lg">
+                        <div class="text-center">
+                            <p class="text-3xl font-bold">50+</p>
+                            <p class="text-lg">Special Events Monthly</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Private Dining Section -->
+    <section class="py-20 bg-primary text-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold mb-4">Private Dining & Events</h2>
+                <p class="text-lg max-w-2xl mx-auto">Host your next event in our elegant private dining space.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl text-center scroll-animate">
+                    <div class="bg-secondary/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-user-friends text-2xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4">Intimate Gatherings</h3>
+                    <p class="text-white/80">Perfect for birthdays, anniversaries, or small celebrations with up to 12 guests in our cozy private nook.</p>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl text-center scroll-animate">
+                    <div class="bg-secondary/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-briefcase text-2xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4">Business Events</h3>
+                    <p class="text-white/80">Host corporate dinners, client meetings, or team celebrations with customized menus and AV capabilities.</p>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl text-center scroll-animate">
+                    <div class="bg-secondary/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-glass-cheers text-2xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4">Special Celebrations</h3>
+                    <p class="text-white/80">From engagement parties to milestone birthdays, we create unforgettable experiences for 12-30 guests.</p>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12 scroll-animate">
+                <a href="contact.html" class="bg-secondary hover:bg-yellow-500 text-dark px-8 py-4 rounded-full text-lg font-medium transition-colors duration-300">Inquire About Private Events</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-20 bg-light">
+        <div class="container mx-auto px-6">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-16 scroll-animate">
+                    <h2 class="text-4xl font-serif font-bold text-dark mb-4">Frequently Asked Questions</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">Quick answers to common questions about reservations.</p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm scroll-animate">
+                        <h3 class="text-xl font-semibold text-dark mb-3">How far in advance can I make a reservation?</h3>
+                        <p class="text-gray-600">We accept reservations up to 90 days in advance. For special events and holidays, we recommend booking at least 2-3 weeks ahead.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm scroll-animate">
+                        <h3 class="text-xl font-semibold text-dark mb-3">What is your cancellation policy?</h3>
+                        <p class="text-gray-600">We require 24 hours notice for cancellation. For parties of 8 or more, a credit card is required to hold the reservation, and cancellations with less than 48 hours notice may incur a fee.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm scroll-animate">
+                        <h3 class="text-xl font-semibold text-dark mb-3">Do you accommodate dietary restrictions?</h3>
+                        <p class="text-gray-600">Yes, we're happy to accommodate dietary restrictions and allergies. Please note any special requirements in the "Special Requests" section of your reservation, and our kitchen will prepare accordingly.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm scroll-animate">
+                        <h3 class="text-xl font-semibold text-dark mb-3">Is there a dress code?</h3>
+                        <p class="text-gray-600">We maintain a smart casual dress code. While we don't require formal attire, we ask that guests avoid athletic wear, beachwear, or excessively casual clothing.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm scroll-animate">
+                        <h3 class="text-xl font-semibold text-dark mb-3">Do you offer valet parking?</h3>
+                        <p class="text-gray-600">Yes, complimentary valet parking is available from 5 PM to 11 PM daily. There is also street parking and several public parking garages within walking distance.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact CTA Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-6 text-center">
+            <div class="max-w-3xl mx-auto scroll-animate">
+                <h2 class="text-3xl md:text-4xl font-serif font-bold text-dark mb-6">Need Help With Your Reservation?</h2>
+                <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">Our team is here to assist you with any questions or special requests.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="contact.html" class="bg-primary hover:bg-accent text-white px-8 py-4 rounded-full text-lg font-medium transition-colors duration-300">Contact Us</a>
+                    <a href="tel:+15551234567" class="bg-secondary hover:bg-yellow-500 text-dark px-8 py-4 rounded-full text-lg font-medium transition-colors duration-300">
+                        <i class="fas fa-phone mr-2"></i> Call (555) 123-4567
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <div class="scroll-animate">
+                    <h3 class="text-2xl font-serif font-bold text-secondary mb-4">Savory<span class="text-white">Bites</span></h3>
+                    <p class="text-gray-400 mb-6">Experience the art of fine dining with our exquisite cuisine and impeccable service.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-tripadvisor"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="menu.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Our Menu</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">About Us</a></li>
+                        <li><a href="gallery.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Gallery</a></li>
+                        <li><a href="events.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Events</a></li>
+                        <li><a href="careers.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Contact Info</h4>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-secondary mt-1 mr-3"></i>
+                            <span>123 Gourmet Avenue, Culinary District, NY 10001</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone text-secondary mr-3"></i>
+                            <span>(555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope text-secondary mr-3"></i>
+                            <span>info@savorybites.com</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Hours</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex justify-between">
+                            <span>Monday - Thursday</span>
+                            <span>5:00 PM - 10:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Friday - Saturday</span>
+                            <span>5:00 PM - 11:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Sunday</span>
+                            <span>4:00 PM - 9:00 PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 Savory Bites Restaurant. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Scroll animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const scrollElements = document.querySelectorAll('.scroll-animate');
+            
+            const elementInView = (el, dividend = 1) => {
+                const elementTop = el.getBoundingClientRect().top;
+                return (
+                    elementTop <= (window.innerHeight || document.documentElement.clientHeight) / dividend
+                );
+            };
+            
+            const displayScrollElement = (element) => {
+                element.classList.add('animated');
+            };
+            
+            const hideScrollElement = (element) => {
+                element.classList.remove('animated');
+            };
+            
+            const handleScrollAnimation = () => {
+                scrollElements.forEach((el) => {
+                    if (elementInView(el, 1.2)) {
+                        displayScrollElement(el);
+                    } else {
+                        hideScrollElement(el);
+                    }
+                })
+            }
+            
+            // Initialize
+            window.addEventListener('scroll', () => {
+                handleScrollAnimation();
+            });
+            
+            // Trigger once on load
+            handleScrollAnimation();
+        });
+
+        // Time slot selection
+        document.querySelectorAll('.time-slot').forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove selected class from all buttons
+                document.querySelectorAll('.time-slot').forEach(btn => {
+                    btn.classList.remove('selected', 'bg-primary', 'text-white');
+                    btn.classList.add('bg-white', 'text-dark');
+                });
+                
+                // Add selected class to clicked button
+                this.classList.remove('bg-white', 'text-dark');
+                this.classList.add('selected', 'bg-primary', 'text-white');
+                
+                // Set the value of the hidden input
+                document.getElementById('selected-time').value = this.textContent;
+            });
+        });
+
+        // Form submission
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Basic validation
+            const date = document.getElementById('date').value;
+            const partySize = document.getElementById('party-size').value;
+            const selectedTime = document.getElementById('selected-time').value;
+            const firstName = document.getElementById('first-name').value;
+            const lastName = document.getElementById('last-name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const terms = document.getElementById('terms').checked;
+            
+            if (!date || !partySize || !selectedTime || !firstName || !lastName || !email || !phone || !terms) {
+                alert('Please fill in all required fields and agree to the reservation policy.');
+                return;
+            }
+            
+            // In a real application, you would send this data to a server
+            // For this demo, we'll just show a success message
+            alert('Thank you for your reservation! We will confirm your booking via email within 24 hours.');
+            this.reset();
+            
+            // Reset time slots
+            document.querySelectorAll('.time-slot').forEach(btn => {
+                btn.classList.remove('selected', 'bg-primary', 'text-white');
+                btn.classList.add('bg-white', 'text-dark');
+            });
+            document.getElementById('selected-time').value = '';
+        });
+
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').setAttribute('min', today);
+    </script>
+</body>
+</html>

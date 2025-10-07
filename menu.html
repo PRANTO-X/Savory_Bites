@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu | Savory Bites</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D4AF37',
+                        accent: '#A52A2A',
+                        dark: '#1a1a1a',
+                        light: '#f5f5f5'
+                    },
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'fadeIn': 'fadeIn 0.8s ease-in-out',
+                        'slideUp': 'slideUp 0.8s ease-out',
+                        'slideInLeft': 'slideInLeft 0.8s ease-out',
+                        'slideInRight': 'slideInRight 0.8s ease-out'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .scroll-animate.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        
+        .gradient-overlay {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), rgba(0,0,0,0.9));
+        }
+        
+        .text-overlay {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .menu-category:target {
+            padding-top: 100px;
+            margin-top: -100px;
+        }
+        
+        .dietary-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-right: 5px;
+        }
+        
+        .vegan { background-color: #4CAF50; color: white; }
+        .gluten-free { background-color: #2196F3; color: white; }
+        .spicy { background-color: #F44336; color: white; }
+        .vegetarian { background-color: #8BC34A; color: white; }
+    </style>
+</head>
+<body class="font-sans text-dark bg-light">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-sm shadow-sm transition-all duration-300">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl font-serif font-bold text-primary">Savory<span class="text-secondary">Bites</span></a>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-dark hover:text-primary transition-colors duration-300">Home</a>
+                    <a href="menu.html" class="text-primary font-medium border-b-2 border-primary pb-1">Menu</a>
+                    <a href="about.html" class="text-dark hover:text-primary transition-colors duration-300">About</a>
+                    <a href="reservations.html" class="text-dark hover:text-primary transition-colors duration-300">Reservations</a>
+                    <a href="gallery.html" class="text-dark hover:text-primary transition-colors duration-300">Gallery</a>
+                    <a href="contact.html" class="text-dark hover:text-primary transition-colors duration-300">Contact</a>
+                </div>
+                
+                <div class="hidden md:flex space-x-4">
+                    <a href="reservations.html" class="bg-primary text-white px-5 py-2 rounded-full hover:bg-accent transition-colors duration-300">Reserve Table</a>
+                    <a href="order.html" class="bg-secondary text-dark px-5 py-2 rounded-full hover:bg-yellow-500 transition-colors duration-300">Order Online</a>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-dark focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 py-4 border-t border-gray-200">
+                <div class="flex flex-col space-y-4">
+                    <a href="index.html" class="text-dark hover:text-primary transition-colors duration-300">Home</a>
+                    <a href="menu.html" class="text-primary font-medium">Menu</a>
+                    <a href="about.html" class="text-dark hover:text-primary transition-colors duration-300">About</a>
+                    <a href="reservations.html" class="text-dark hover:text-primary transition-colors duration-300">Reservations</a>
+                    <a href="gallery.html" class="text-dark hover:text-primary transition-colors duration-300">Gallery</a>
+                    <a href="contact.html" class="text-dark hover:text-primary transition-colors duration-300">Contact</a>
+                    <div class="pt-2 flex space-x-4">
+                        <a href="reservations.html" class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition-colors duration-300">Reserve Table</a>
+                        <a href="order.html" class="bg-secondary text-dark px-4 py-2 rounded-full text-sm hover:bg-yellow-500 transition-colors duration-300">Order Online</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Menu Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-40 md:pb-28 flex items-center justify-center text-white overflow-hidden">
+        <div class="absolute inset-0 gradient-overlay"></div>
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center parallax"></div>
+        
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-6 scroll-animate text-overlay">
+            <h1 class="text-4xl md:text-6xl font-serif font-bold mb-6 animate-slideUp">Our <span class="text-secondary">Menu</span></h1>
+            <p class="text-lg md:text-xl mb-10 max-w-2xl mx-auto animate-slideUp">Discover our carefully crafted dishes made with the freshest ingredients and culinary expertise.</p>
+            <div class="flex flex-wrap justify-center gap-2 animate-slideUp">
+                <a href="#appetizers" class="bg-primary/80 hover:bg-primary text-white px-4 py-2 rounded-full text-sm transition-colors duration-300">Appetizers</a>
+                <a href="#mains" class="bg-primary/80 hover:bg-primary text-white px-4 py-2 rounded-full text-sm transition-colors duration-300">Main Courses</a>
+                <a href="#desserts" class="bg-primary/80 hover:bg-primary text-white px-4 py-2 rounded-full text-sm transition-colors duration-300">Desserts</a>
+                <a href="#beverages" class="bg-primary/80 hover:bg-primary text-white px-4 py-2 rounded-full text-sm transition-colors duration-300">Beverages</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Navigation -->
+    <section class="sticky top-20 z-40 bg-white shadow-md py-4">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-wrap justify-center gap-4 md:gap-8">
+                <a href="#appetizers" class="text-dark hover:text-primary font-medium transition-colors duration-300">Appetizers</a>
+                <a href="#mains" class="text-dark hover:text-primary font-medium transition-colors duration-300">Main Courses</a>
+                <a href="#desserts" class="text-dark hover:text-primary font-medium transition-colors duration-300">Desserts</a>
+                <a href="#beverages" class="text-dark hover:text-primary font-medium transition-colors duration-300">Beverages</a>
+                <a href="order.html" class="text-primary hover:text-accent font-medium transition-colors duration-300">
+                    <i class="fas fa-shopping-cart mr-1"></i> Order Online
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Appetizers Section -->
+    <section id="appetizers" class="menu-category py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">Appetizers</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Start your culinary journey with our delightful appetizers.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-light rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1563379926898-05f4575a45d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Truffle Arancini</h3>
+                            <span class="text-primary font-bold text-lg">$14</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">Crispy risotto balls filled with mozzarella and black truffle, served with marinara sauce.</p>
+                        <div>
+                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1606755962773-d324e74534a2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2080&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Beef Carpaccio</h3>
+                            <span class="text-primary font-bold text-lg">$16</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">Thinly sliced prime beef tenderloin with arugula, capers, and parmesan shavings.</p>
+                        <div>
+                            <span class="dietary-tag gluten-free">Gluten-Free</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1626645735466-7eef8e6d8d21?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Bruschetta Trio</h3>
+                            <span class="text-primary font-bold text-lg">$12</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">Toasted bread with tomato basil, mushroom duxelles, and roasted pepper toppings.</p>
+                        <div>
+                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                            <span class="dietary-tag vegan">Vegan</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1599490659213-e2b9527bd087?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Spicy Tuna Tartare</h3>
+                            <span class="text-primary font-bold text-lg">$18</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">Fresh tuna with avocado, cucumber, and a spicy sesame-soy dressing.</p>
+                        <div>
+                            <span class="dietary-tag gluten-free">Gluten-Free</span>
+                            <span class="dietary-tag spicy">Spicy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Courses Section -->
+    <section id="mains" class="menu-category py-16 bg-light">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">Main Courses</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Our chef's signature dishes that will delight your palate.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1589302168068-964664d93dc0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Herb-Crusted Rack of Lamb</h3>
+                            <span class="text-primary font-bold text-lg">$42</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">New Zealand lamb with rosemary and thyme crust, served with mint jus and roasted vegetables.</p>
+                        <div>
+                            <span class="dietary-tag gluten-free">Gluten-Free</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Truffle Infused Risotto</h3>
+                            <span class="text-primary font-bold text-lg">$28</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">Creamy Arborio rice with wild mushrooms, parmesan, and black truffle shavings.</p>
+                        <div>
+                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1606755962773-d324e74534a2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2080&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Pan-Seared Salmon</h3>
+                            <span class="text-primary font-bold text-lg">$32</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">Atlantic salmon with lemon butter sauce, asparagus, and roasted baby potatoes.</p>
+                        <div>
+                            <span class="dietary-tag gluten-free">Gluten-Free</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2067&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Filet Mignon</h3>
+                            <span class="text-primary font-bold text-lg">$46</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">8oz prime beef tenderloin with red wine reduction, garlic mashed potatoes, and seasonal vegetables.</p>
+                        <div>
+                            <span class="dietary-tag gluten-free">Gluten-Free</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Desserts Section -->
+    <section id="desserts" class="menu-category py-16 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">Desserts</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Sweet endings to complete your dining experience.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-light rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1965&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Chocolate Lava Cake</h3>
+                            <span class="text-primary font-bold text-lg">$14</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">Warm decadent chocolate cake with a molten center, served with vanilla bean ice cream.</p>
+                        <div>
+                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1964&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Tiramisu</h3>
+                            <span class="text-primary font-bold text-lg">$12</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">Classic Italian dessert with layers of coffee-soaked ladyfingers and mascarpone cream.</p>
+                        <div>
+                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1499636136210-6f4ee915583e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1964&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Crème Brûlée</h3>
+                            <span class="text-primary font-bold text-lg">$11</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">Vanilla custard with a caramelized sugar crust and fresh berries.</p>
+                        <div>
+                            <span class="dietary-tag gluten-free">Gluten-Free</span>
+                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-light rounded-2xl p-6 flex scroll-animate">
+                    <div class="w-24 h-24 bg-[url('https://images.unsplash.com/photo-1488477181946-6428a0291777?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-6"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-semibold text-dark">Seasonal Fruit Tart</h3>
+                            <span class="text-primary font-bold text-lg">$13</span>
+                        </div>
+                        <p class="text-gray-600 mb-3">Buttery pastry crust filled with vanilla pastry cream and topped with fresh seasonal fruits.</p>
+                        <div>
+                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beverages Section -->
+    <section id="beverages" class="menu-category py-16 bg-light">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">Beverages</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Perfect pairings for your meal or refreshing stand-alone choices.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white rounded-2xl p-6 scroll-animate">
+                    <h3 class="text-xl font-semibold text-dark mb-4 border-b pb-2">Wines</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Chardonnay, Sonoma Coast</h4>
+                                <p class="text-gray-600 text-sm">Buttery with notes of oak and citrus</p>
+                            </div>
+                            <span class="text-primary font-bold">$14</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Pinot Noir, Willamette Valley</h4>
+                                <p class="text-gray-600 text-sm">Elegant with cherry and earthy notes</p>
+                            </div>
+                            <span class="text-primary font-bold">$16</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Cabernet Sauvignon, Napa Valley</h4>
+                                <p class="text-gray-600 text-sm">Full-bodied with dark fruit flavors</p>
+                            </div>
+                            <span class="text-primary font-bold">$18</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 scroll-animate">
+                    <h3 class="text-xl font-semibold text-dark mb-4 border-b pb-2">Cocktails</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Savory Martini</h4>
+                                <p class="text-gray-600 text-sm">Gin, dry vermouth, olive brine</p>
+                            </div>
+                            <span class="text-primary font-bold">$15</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Moscow Mule</h4>
+                                <p class="text-gray-600 text-sm">Vodka, ginger beer, lime</p>
+                            </div>
+                            <span class="text-primary font-bold">$13</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Old Fashioned</h4>
+                                <p class="text-gray-600 text-sm">Bourbon, sugar, bitters</p>
+                            </div>
+                            <span class="text-primary font-bold">$16</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 scroll-animate">
+                    <h3 class="text-xl font-semibold text-dark mb-4 border-b pb-2">Non-Alcoholic</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Fresh Lemonade</h4>
+                                <p class="text-gray-600 text-sm">House-made with mint and honey</p>
+                            </div>
+                            <span class="text-primary font-bold">$6</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Iced Tea</h4>
+                                <p class="text-gray-600 text-sm">Brewed daily, sweetened or unsweetened</p>
+                            </div>
+                            <span class="text-primary font-bold">$5</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Sparkling Water</h4>
+                                <p class="text-gray-600 text-sm">With lemon, lime, or cucumber</p>
+                            </div>
+                            <span class="text-primary font-bold">$4</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 scroll-animate">
+                    <h3 class="text-xl font-semibold text-dark mb-4 border-b pb-2">Coffee & Tea</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Espresso</h4>
+                                <p class="text-gray-600 text-sm">Single or double shot</p>
+                            </div>
+                            <span class="text-primary font-bold">$4</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Cappuccino</h4>
+                                <p class="text-gray-600 text-sm">Espresso with steamed milk foam</p>
+                            </div>
+                            <span class="text-primary font-bold">$5</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <h4 class="font-medium">Herbal Tea Selection</h4>
+                                <p class="text-gray-600 text-sm">Chamomile, peppermint, or ginger</p>
+                            </div>
+                            <span class="text-primary font-bold">$5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16 bg-primary text-white">
+        <div class="container mx-auto px-6 text-center">
+            <div class="max-w-3xl mx-auto scroll-animate">
+                <h2 class="text-3xl md:text-4xl font-serif font-bold mb-6">Ready to Experience Our Menu?</h2>
+                <p class="text-lg mb-8 max-w-2xl mx-auto">Join us for an unforgettable dining experience or order online for pickup.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="reservations.html" class="bg-secondary hover:bg-yellow-500 text-dark px-8 py-4 rounded-full text-lg font-medium transition-colors duration-300">Make a Reservation</a>
+                    <a href="order.html" class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-8 py-4 rounded-full text-lg font-medium border border-white/30 transition-colors duration-300">Order Online</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <div class="scroll-animate">
+                    <h3 class="text-2xl font-serif font-bold text-secondary mb-4">Savory<span class="text-white">Bites</span></h3>
+                    <p class="text-gray-400 mb-6">Experience the art of fine dining with our exquisite cuisine and impeccable service.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-tripadvisor"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="menu.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Our Menu</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">About Us</a></li>
+                        <li><a href="gallery.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Gallery</a></li>
+                        <li><a href="events.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Events</a></li>
+                        <li><a href="careers.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Contact Info</h4>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-secondary mt-1 mr-3"></i>
+                            <span>123 Gourmet Avenue, Culinary District, NY 10001</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone text-secondary mr-3"></i>
+                            <span>(555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope text-secondary mr-3"></i>
+                            <span>info@savorybites.com</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Hours</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex justify-between">
+                            <span>Monday - Thursday</span>
+                            <span>5:00 PM - 10:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Friday - Saturday</span>
+                            <span>5:00 PM - 11:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Sunday</span>
+                            <span>4:00 PM - 9:00 PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 Savory Bites Restaurant. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Scroll animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const scrollElements = document.querySelectorAll('.scroll-animate');
+            
+            const elementInView = (el, dividend = 1) => {
+                const elementTop = el.getBoundingClientRect().top;
+                return (
+                    elementTop <= (window.innerHeight || document.documentElement.clientHeight) / dividend
+                );
+            };
+            
+            const displayScrollElement = (element) => {
+                element.classList.add('animated');
+            };
+            
+            const hideScrollElement = (element) => {
+                element.classList.remove('animated');
+            };
+            
+            const handleScrollAnimation = () => {
+                scrollElements.forEach((el) => {
+                    if (elementInView(el, 1.2)) {
+                        displayScrollElement(el);
+                    } else {
+                        hideScrollElement(el);
+                    }
+                })
+            }
+            
+            // Initialize
+            window.addEventListener('scroll', () => {
+                handleScrollAnimation();
+            });
+            
+            // Trigger once on load
+            handleScrollAnimation();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | Savory Bites</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D4AF37',
+                        accent: '#A52A2A',
+                        dark: '#1a1a1a',
+                        light: '#f5f5f5'
+                    },
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'fadeIn': 'fadeIn 0.8s ease-in-out',
+                        'slideUp': 'slideUp 0.8s ease-out',
+                        'slideInLeft': 'slideInLeft 0.8s ease-out',
+                        'slideInRight': 'slideInRight 0.8s ease-out'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .scroll-animate.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        
+        .gradient-overlay {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), rgba(0,0,0,0.9));
+        }
+        
+        .text-overlay {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #D4AF37;
+        }
+        
+        .timeline-item:after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 1.5rem;
+            width: 2px;
+            height: calc(100% + 1.5rem);
+            background-color: #e5e7eb;
+        }
+        
+        .timeline-item:last-child:after {
+            display: none;
+        }
+    </style>
+</head>
+<body class="font-sans text-dark bg-light">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-sm shadow-sm transition-all duration-300">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl font-serif font-bold text-primary">Savory<span class="text-secondary">Bites</span></a>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-dark hover:text-primary transition-colors duration-300">Home</a>
+                    <a href="menu.html" class="text-dark hover:text-primary transition-colors duration-300">Menu</a>
+                    <a href="about.html" class="text-primary font-medium border-b-2 border-primary pb-1">About</a>
+                    <a href="reservations.html" class="text-dark hover:text-primary transition-colors duration-300">Reservations</a>
+                    <a href="gallery.html" class="text-dark hover:text-primary transition-colors duration-300">Gallery</a>
+                    <a href="contact.html" class="text-dark hover:text-primary transition-colors duration-300">Contact</a>
+                </div>
+                
+                <div class="hidden md:flex space-x-4">
+                    <a href="reservations.html" class="bg-primary text-white px-5 py-2 rounded-full hover:bg-accent transition-colors duration-300">Reserve Table</a>
+                    <a href="order.html" class="bg-secondary text-dark px-5 py-2 rounded-full hover:bg-yellow-500 transition-colors duration-300">Order Online</a>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-dark focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 py-4 border-t border-gray-200">
+                <div class="flex flex-col space-y-4">
+                    <a href="index.html" class="text-dark hover:text-primary transition-colors duration-300">Home</a>
+                    <a href="menu.html" class="text-dark hover:text-primary transition-colors duration-300">Menu</a>
+                    <a href="about.html" class="text-primary font-medium">About</a>
+                    <a href="reservations.html" class="text-dark hover:text-primary transition-colors duration-300">Reservations</a>
+                    <a href="gallery.html" class="text-dark hover:text-primary transition-colors duration-300">Gallery</a>
+                    <a href="contact.html" class="text-dark hover:text-primary transition-colors duration-300">Contact</a>
+                    <div class="pt-2 flex space-x-4">
+                        <a href="reservations.html" class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition-colors duration-300">Reserve Table</a>
+                        <a href="order.html" class="bg-secondary text-dark px-4 py-2 rounded-full text-sm hover:bg-yellow-500 transition-colors duration-300">Order Online</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- About Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-40 md:pb-28 flex items-center justify-center text-white overflow-hidden">
+        <div class="absolute inset-0 gradient-overlay"></div>
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center parallax"></div>
+        
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-6 scroll-animate text-overlay">
+            <h1 class="text-4xl md:text-6xl font-serif font-bold mb-6 animate-slideUp">Our <span class="text-secondary">Story</span></h1>
+            <p class="text-lg md:text-xl mb-10 max-w-2xl mx-auto animate-slideUp">A journey of passion, flavor, and culinary excellence since 2005.</p>
+        </div>
+    </section>
+
+    <!-- History Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="scroll-animate">
+                    <h2 class="text-4xl font-serif font-bold text-dark mb-6">Our Humble Beginnings</h2>
+                    <p class="text-lg text-gray-600 mb-6">Founded in 2005 by Chef Marco Bellini and his wife Isabella, Savory Bites began as a small 30-seat restaurant with a simple mission: to create unforgettable dining experiences through exceptional food and genuine hospitality.</p>
+                    <p class="text-lg text-gray-600 mb-8">What started as a neighborhood bistro has evolved into an award-winning culinary destination, recognized for its innovative approach to classic cuisine and commitment to sourcing the finest local ingredients.</p>
+                    <div class="bg-primary text-white p-6 rounded-2xl">
+                        <p class="text-lg italic">"Great food is more than just taste - it's an experience that engages all the senses and creates lasting memories."</p>
+                        <p class="mt-4 font-semibold">- Chef Marco Bellini, Founder</p>
+                    </div>
+                </div>
+                
+                <div class="relative scroll-animate">
+                    <div class="bg-[url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center h-96 lg:h-[500px] rounded-2xl shadow-lg"></div>
+                    <div class="absolute -bottom-6 -left-6 bg-secondary text-dark p-6 rounded-2xl shadow-lg">
+                        <div class="text-center">
+                            <p class="text-3xl font-bold">2005</p>
+                            <p class="text-lg">Year Established</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="py-20 bg-light">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">Our Journey</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Milestones that shaped our restaurant's story.</p>
+            </div>
+            
+            <div class="max-w-3xl mx-auto">
+                <div class="timeline-item scroll-animate">
+                    <h3 class="text-xl font-semibold text-dark mb-2">2005 - The Beginning</h3>
+                    <p class="text-gray-600">Savory Bites opens its doors in a cozy space in the Culinary District, focusing on Italian-inspired cuisine with a modern twist.</p>
+                </div>
+                
+                <div class="timeline-item scroll-animate">
+                    <h3 class="text-xl font-semibold text-dark mb-2">2008 - First Recognition</h3>
+                    <p class="text-gray-600">Received "Best New Restaurant" award from the City Food Critics Association, establishing our reputation for excellence.</p>
+                </div>
+                
+                <div class="timeline-item scroll-animate">
+                    <h3 class="text-xl font-semibold text-dark mb-2">2012 - Expansion</h3>
+                    <p class="text-gray-600">Expanded to accommodate growing demand, adding a private dining room and expanding our kitchen facilities.</p>
+                </div>
+                
+                <div class="timeline-item scroll-animate">
+                    <h3 class="text-xl font-semibold text-dark mb-2">2015 - 10-Year Anniversary</h3>
+                    <p class="text-gray-600">Celebrated a decade of service with a special anniversary menu and community events, solidifying our place in the local dining scene.</p>
+                </div>
+                
+                <div class="timeline-item scroll-animate">
+                    <h3 class="text-xl font-semibold text-dark mb-2">2019 - Sustainability Initiative</h3>
+                    <p class="text-gray-600">Launched our farm-to-table program, partnering with local farms and implementing sustainable practices throughout our operations.</p>
+                </div>
+                
+                <div class="timeline-item scroll-animate">
+                    <h3 class="text-xl font-semibold text-dark mb-2">2023 - Present Day</h3>
+                    <p class="text-gray-600">Continuing to innovate while staying true to our roots, offering an ever-evolving menu that celebrates seasonal ingredients and culinary creativity.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chef Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">Meet Our Chef</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">The culinary mastermind behind our exceptional dishes.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="relative scroll-animate">
+                    <div class="bg-[url('https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center h-96 lg:h-[500px] rounded-2xl shadow-lg"></div>
+                    <div class="absolute -bottom-6 -right-6 bg-primary text-white p-6 rounded-2xl shadow-lg">
+                        <div class="text-center">
+                            <p class="text-3xl font-bold">18+</p>
+                            <p class="text-lg">Years Experience</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h3 class="text-3xl font-serif font-bold text-dark mb-4">Marco Bellini</h3>
+                    <p class="text-lg text-gray-600 mb-6">Born and raised in Tuscany, Chef Marco Bellini developed a passion for cooking at an early age, learning traditional techniques from his grandmother in her countryside kitchen.</p>
+                    <p class="text-lg text-gray-600 mb-8">After formal training at the Culinary Institute of Florence and working in Michelin-starred restaurants across Europe, Marco brought his expertise to New York with a vision to create a restaurant that blends Italian culinary traditions with contemporary flavors.</p>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-8">
+                        <div class="bg-light p-4 rounded-xl">
+                            <h4 class="font-semibold text-dark mb-2">Culinary Philosophy</h4>
+                            <p class="text-gray-600 text-sm">"Let quality ingredients speak for themselves with minimal intervention."</p>
+                        </div>
+                        <div class="bg-light p-4 rounded-xl">
+                            <h4 class="font-semibold text-dark mb-2">Signature Style</h4>
+                            <p class="text-gray-600 text-sm">Modern interpretations of classic dishes with seasonal, local ingredients.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm">Farm-to-Table</span>
+                        <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm">Italian Cuisine</span>
+                        <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm">Seasonal Menus</span>
+                        <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm">Sustainable Sourcing</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission & Values -->
+    <section class="py-20 bg-primary text-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold mb-4">Our Mission & Values</h2>
+                <p class="text-lg max-w-2xl mx-auto">The principles that guide everything we do at Savory Bites.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl text-center scroll-animate">
+                    <div class="bg-secondary/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-seedling text-2xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4">Quality Ingredients</h3>
+                    <p class="text-white/80">We source the freshest local and seasonal ingredients, building relationships with farmers and producers who share our commitment to quality.</p>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl text-center scroll-animate">
+                    <div class="bg-secondary/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-heart text-2xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4">Exceptional Service</h3>
+                    <p class="text-white/80">Our dedicated team provides warm, attentive service, ensuring every guest feels valued and leaves with memorable dining experiences.</p>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl text-center scroll-animate">
+                    <div class="bg-secondary/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-leaf text-2xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-4">Sustainability</h3>
+                    <p class="text-white/80">We're committed to environmentally responsible practices, from reducing food waste to supporting local agriculture and eco-friendly operations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Awards Section -->
+    <section class="py-20 bg-light">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">Awards & Recognition</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Honors that celebrate our commitment to culinary excellence.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-2xl text-center shadow-lg scroll-animate">
+                    <div class="text-4xl text-secondary mb-4">
+                        <i class="fas fa-award"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-dark mb-2">Best Fine Dining</h3>
+                    <p class="text-gray-600 text-sm">City Food Awards 2022</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl text-center shadow-lg scroll-animate">
+                    <div class="text-4xl text-secondary mb-4">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-dark mb-2">Wine Spectator Award</h3>
+                    <p class="text-gray-600 text-sm">Excellence in Wine Program 2021</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl text-center shadow-lg scroll-animate">
+                    <div class="text-4xl text-secondary mb-4">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-dark mb-2">Chef of the Year</h3>
+                    <p class="text-gray-600 text-sm">Marco Bellini, Culinary Guild 2020</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-2xl text-center shadow-lg scroll-animate">
+                    <div class="text-4xl text-secondary mb-4">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-dark mb-2">Green Restaurant</h3>
+                    <p class="text-gray-600 text-sm">Sustainability Award 2019</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">Our Team</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">The passionate individuals who make Savory Bites exceptional.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="text-center scroll-animate">
+                    <div class="w-48 h-48 bg-[url('https://images.unsplash.com/photo-1583394293214-28ded15ee548?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2080&q=80')] bg-cover bg-center rounded-full mx-auto mb-6"></div>
+                    <h3 class="text-xl font-semibold text-dark mb-2">Isabella Rossi</h3>
+                    <p class="text-primary font-medium mb-3">General Manager</p>
+                    <p class="text-gray-600">With a background in hospitality management, Isabella ensures every aspect of our restaurant operations runs seamlessly.</p>
+                </div>
+                
+                <div class="text-center scroll-animate">
+                    <div class="w-48 h-48 bg-[url('https://images.unsplash.com/photo-1595475038784-bec439ff0d92?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2080&q=80')] bg-cover bg-center rounded-full mx-auto mb-6"></div>
+                    <h3 class="text-xl font-semibold text-dark mb-2">Sophia Chen</h3>
+                    <p class="text-primary font-medium mb-3">Head Pastry Chef</p>
+                    <p class="text-gray-600">Trained in Paris, Sophia creates our exquisite desserts that provide the perfect ending to every meal.</p>
+                </div>
+                
+                <div class="text-center scroll-animate">
+                    <div class="w-48 h-48 bg-[url('https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center rounded-full mx-auto mb-6"></div>
+                    <h3 class="text-xl font-semibold text-dark mb-2">Carlos Mendez</h3>
+                    <p class="text-primary font-medium mb-3">Sous Chef</p>
+                    <p class="text-gray-600">With 10 years of experience in fine dining, Carlos brings creativity and precision to our kitchen every day.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Section -->
+    <section class="py-20 bg-light">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="scroll-animate">
+                    <h2 class="text-4xl font-serif font-bold text-dark mb-6">Community Involvement</h2>
+                    <p class="text-lg text-gray-600 mb-6">At Savory Bites, we believe in giving back to the community that has supported us throughout our journey. We're proud to partner with local organizations and initiatives that make our city a better place.</p>
+                    <p class="text-lg text-gray-600 mb-8">From hosting charity dinners to supporting local food banks and participating in community events, we're committed to being more than just a restaurant - we're active members of our community.</p>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="bg-white p-4 rounded-xl shadow-sm">
+                            <h4 class="font-semibold text-dark mb-2">Monthly Charity Dinners</h4>
+                            <p class="text-gray-600 text-sm">10% of proceeds donated to local causes</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm">
+                            <h4 class="font-semibold text-dark mb-2">Food Education Programs</h4>
+                            <p class="text-gray-600 text-sm">Cooking classes for local youth</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="relative scroll-animate">
+                    <div class="bg-[url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center h-96 lg:h-[500px] rounded-2xl shadow-lg"></div>
+                    <div class="absolute -bottom-6 -right-6 bg-secondary text-dark p-6 rounded-2xl shadow-lg">
+                        <div class="text-center">
+                            <p class="text-3xl font-bold">50+</p>
+                            <p class="text-lg">Community Events Yearly</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16 bg-primary text-white">
+        <div class="container mx-auto px-6 text-center">
+            <div class="max-w-3xl mx-auto scroll-animate">
+                <h2 class="text-3xl md:text-4xl font-serif font-bold mb-6">Experience Our Story Firsthand</h2>
+                <p class="text-lg mb-8 max-w-2xl mx-auto">Join us for a meal and become part of our continuing story.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="reservations.html" class="bg-secondary hover:bg-yellow-500 text-dark px-8 py-4 rounded-full text-lg font-medium transition-colors duration-300">Make a Reservation</a>
+                    <a href="contact.html" class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-8 py-4 rounded-full text-lg font-medium border border-white/30 transition-colors duration-300">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <div class="scroll-animate">
+                    <h3 class="text-2xl font-serif font-bold text-secondary mb-4">Savory<span class="text-white">Bites</span></h3>
+                    <p class="text-gray-400 mb-6">Experience the art of fine dining with our exquisite cuisine and impeccable service.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-tripadvisor"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="menu.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Our Menu</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">About Us</a></li>
+                        <li><a href="gallery.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Gallery</a></li>
+                        <li><a href="events.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Events</a></li>
+                        <li><a href="careers.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Contact Info</h4>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-secondary mt-1 mr-3"></i>
+                            <span>123 Gourmet Avenue, Culinary District, NY 10001</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone text-secondary mr-3"></i>
+                            <span>(555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope text-secondary mr-3"></i>
+                            <span>info@savorybites.com</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Hours</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex justify-between">
+                            <span>Monday - Thursday</span>
+                            <span>5:00 PM - 10:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Friday - Saturday</span>
+                            <span>5:00 PM - 11:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Sunday</span>
+                            <span>4:00 PM - 9:00 PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 Savory Bites Restaurant. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Scroll animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const scrollElements = document.querySelectorAll('.scroll-animate');
+            
+            const elementInView = (el, dividend = 1) => {
+                const elementTop = el.getBoundingClientRect().top;
+                return (
+                    elementTop <= (window.innerHeight || document.documentElement.clientHeight) / dividend
+                );
+            };
+            
+            const displayScrollElement = (element) => {
+                element.classList.add('animated');
+            };
+            
+            const hideScrollElement = (element) => {
+                element.classList.remove('animated');
+            };
+            
+            const handleScrollAnimation = () => {
+                scrollElements.forEach((el) => {
+                    if (elementInView(el, 1.2)) {
+                        displayScrollElement(el);
+                    } else {
+                        hideScrollElement(el);
+                    }
+                })
+            }
+            
+            // Initialize
+            window.addEventListener('scroll', () => {
+                handleScrollAnimation();
+            });
+            
+            // Trigger once on load
+            handleScrollAnimation();
+        });
+    </script>
+</body>
+</html>

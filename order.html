@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Online | Savory Bites</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D4AF37',
+                        accent: '#A52A2A',
+                        dark: '#1a1a1a',
+                        light: '#f5f5f5'
+                    },
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'fadeIn': 'fadeIn 0.8s ease-in-out',
+                        'slideUp': 'slideUp 0.8s ease-out',
+                        'slideInLeft': 'slideInLeft 0.8s ease-out',
+                        'slideInRight': 'slideInRight 0.8s ease-out'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .scroll-animate.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        
+        .gradient-overlay {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), rgba(0,0,0,0.9));
+        }
+        
+        .text-overlay {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .order-item {
+            transition: all 0.3s ease;
+        }
+        
+        .order-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .dietary-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-right: 5px;
+        }
+        
+        .vegan { background-color: #4CAF50; color: white; }
+        .gluten-free { background-color: #2196F3; color: white; }
+        .spicy { background-color: #F44336; color: white; }
+        .vegetarian { background-color: #8BC34A; color: white; }
+        
+        .cart-item {
+            transition: all 0.3s ease;
+        }
+        
+        .cart-item:hover {
+            background-color: #f8f8f8;
+        }
+        
+        .quantity-btn {
+            transition: all 0.2s ease;
+        }
+        
+        .quantity-btn:hover {
+            background-color: #8B4513;
+            color: white;
+        }
+        
+        .order-step {
+            transition: all 0.3s ease;
+        }
+        
+        .order-step.active {
+            background-color: #8B4513;
+            color: white;
+        }
+        
+        .order-step.completed {
+            background-color: #4CAF50;
+            color: white;
+        }
+    </style>
+</head>
+<body class="font-sans text-dark bg-light">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-sm shadow-sm transition-all duration-300">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl font-serif font-bold text-primary">Savory<span class="text-secondary">Bites</span></a>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-dark hover:text-primary transition-colors duration-300">Home</a>
+                    <a href="menu.html" class="text-dark hover:text-primary transition-colors duration-300">Menu</a>
+                    <a href="about.html" class="text-dark hover:text-primary transition-colors duration-300">About</a>
+                    <a href="reservations.html" class="text-dark hover:text-primary transition-colors duration-300">Reservations</a>
+                    <a href="gallery.html" class="text-dark hover:text-primary transition-colors duration-300">Gallery</a>
+                    <a href="contact.html" class="text-dark hover:text-primary transition-colors duration-300">Contact</a>
+                </div>
+                
+                <div class="hidden md:flex space-x-4">
+                    <a href="reservations.html" class="bg-primary text-white px-5 py-2 rounded-full hover:bg-accent transition-colors duration-300">Reserve Table</a>
+                    <a href="order.html" class="bg-secondary text-dark px-5 py-2 rounded-full hover:bg-yellow-500 transition-colors duration-300">Order Online</a>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-dark focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 py-4 border-t border-gray-200">
+                <div class="flex flex-col space-y-4">
+                    <a href="index.html" class="text-dark hover:text-primary transition-colors duration-300">Home</a>
+                    <a href="menu.html" class="text-dark hover:text-primary transition-colors duration-300">Menu</a>
+                    <a href="about.html" class="text-dark hover:text-primary transition-colors duration-300">About</a>
+                    <a href="reservations.html" class="text-dark hover:text-primary transition-colors duration-300">Reservations</a>
+                    <a href="gallery.html" class="text-dark hover:text-primary transition-colors duration-300">Gallery</a>
+                    <a href="contact.html" class="text-dark hover:text-primary transition-colors duration-300">Contact</a>
+                    <div class="pt-2 flex space-x-4">
+                        <a href="reservations.html" class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition-colors duration-300">Reserve Table</a>
+                        <a href="order.html" class="bg-secondary text-dark px-4 py-2 rounded-full text-sm hover:bg-yellow-500 transition-colors duration-300">Order Online</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Order Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-40 md:pb-28 flex items-center justify-center text-white overflow-hidden">
+        <div class="absolute inset-0 gradient-overlay"></div>
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1981&q=80')] bg-cover bg-center parallax"></div>
+        
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-6 scroll-animate text-overlay">
+            <h1 class="text-4xl md:text-6xl font-serif font-bold mb-6 animate-slideUp">Order <span class="text-secondary">Online</span></h1>
+            <p class="text-lg md:text-xl mb-10 max-w-2xl mx-auto animate-slideUp">Enjoy our delicious cuisine from the comfort of your home. Delivery and pickup available.</p>
+            <div class="animate-slideUp">
+                <a href="#order-menu" class="bg-primary hover:bg-accent text-white px-8 py-4 rounded-full text-lg font-medium transition-all duration-300 transform hover:scale-105 shadow-lg">Start Ordering</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Order Steps -->
+    <section class="py-10 bg-white sticky top-20 z-40 shadow-sm">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-wrap justify-center gap-4 md:gap-8 scroll-animate">
+                <div class="order-step active bg-primary text-white px-5 py-3 rounded-full font-medium flex items-center">
+                    <span class="w-6 h-6 bg-white text-primary rounded-full flex items-center justify-center mr-2">1</span>
+                    Browse Menu
+                </div>
+                <div class="order-step bg-light text-dark px-5 py-3 rounded-full font-medium flex items-center">
+                    <span class="w-6 h-6 bg-gray-300 text-dark rounded-full flex items-center justify-center mr-2">2</span>
+                    Customize Order
+                </div>
+                <div class="order-step bg-light text-dark px-5 py-3 rounded-full font-medium flex items-center">
+                    <span class="w-6 h-6 bg-gray-300 text-dark rounded-full flex items-center justify-center mr-2">3</span>
+                    Checkout
+                </div>
+                <div class="order-step bg-light text-dark px-5 py-3 rounded-full font-medium flex items-center">
+                    <span class="w-6 h-6 bg-gray-300 text-dark rounded-full flex items-center justify-center mr-2">4</span>
+                    Confirmation
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Order Content -->
+    <section class="py-16 bg-light">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Menu Section -->
+                <div class="lg:col-span-2">
+                    <div id="order-menu" class="scroll-animate">
+                        <h2 class="text-3xl font-serif font-bold text-dark mb-8">Our Menu</h2>
+                        
+                        <!-- Menu Navigation -->
+                        <div class="flex overflow-x-auto mb-8 pb-2 scrollbar-hide">
+                            <button class="category-btn active bg-primary text-white px-5 py-2 rounded-full mr-3 whitespace-nowrap">All Items</button>
+                            <button class="category-btn bg-light text-dark px-5 py-2 rounded-full mr-3 whitespace-nowrap">Appetizers</button>
+                            <button class="category-btn bg-light text-dark px-5 py-2 rounded-full mr-3 whitespace-nowrap">Main Courses</button>
+                            <button class="category-btn bg-light text-dark px-5 py-2 rounded-full mr-3 whitespace-nowrap">Desserts</button>
+                            <button class="category-btn bg-light text-dark px-5 py-2 rounded-full whitespace-nowrap">Beverages</button>
+                        </div>
+                        
+                        <!-- Menu Items -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Appetizer Items -->
+                            <div class="order-item bg-white rounded-2xl p-6 shadow-md" data-category="appetizers">
+                                <div class="flex">
+                                    <div class="w-20 h-20 bg-[url('https://images.unsplash.com/photo-1563379926898-05f4575a45d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-4"></div>
+                                    <div class="flex-grow">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h3 class="text-lg font-semibold text-dark">Truffle Arancini</h3>
+                                            <span class="text-primary font-bold">$14</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-3">Crispy risotto balls filled with mozzarella and black truffle</p>
+                                        <div class="mb-3">
+                                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                                        </div>
+                                        <button class="add-to-cart-btn bg-primary hover:bg-accent text-white px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 w-full" data-id="1" data-name="Truffle Arancini" data-price="14">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="order-item bg-white rounded-2xl p-6 shadow-md" data-category="appetizers">
+                                <div class="flex">
+                                    <div class="w-20 h-20 bg-[url('https://images.unsplash.com/photo-1606755962773-d324e74534a2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2080&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-4"></div>
+                                    <div class="flex-grow">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h3 class="text-lg font-semibold text-dark">Beef Carpaccio</h3>
+                                            <span class="text-primary font-bold">$16</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-3">Thinly sliced prime beef with arugula, capers, and parmesan</p>
+                                        <div class="mb-3">
+                                            <span class="dietary-tag gluten-free">Gluten-Free</span>
+                                        </div>
+                                        <button class="add-to-cart-btn bg-primary hover:bg-accent text-white px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 w-full" data-id="2" data-name="Beef Carpaccio" data-price="16">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Main Course Items -->
+                            <div class="order-item bg-white rounded-2xl p-6 shadow-md" data-category="mains">
+                                <div class="flex">
+                                    <div class="w-20 h-20 bg-[url('https://images.unsplash.com/photo-1589302168068-964664d93dc0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-4"></div>
+                                    <div class="flex-grow">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h3 class="text-lg font-semibold text-dark">Herb-Crusted Rack of Lamb</h3>
+                                            <span class="text-primary font-bold">$42</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-3">New Zealand lamb with rosemary and thyme crust</p>
+                                        <div class="mb-3">
+                                            <span class="dietary-tag gluten-free">Gluten-Free</span>
+                                        </div>
+                                        <button class="add-to-cart-btn bg-primary hover:bg-accent text-white px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 w-full" data-id="3" data-name="Herb-Crusted Rack of Lamb" data-price="42">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="order-item bg-white rounded-2xl p-6 shadow-md" data-category="mains">
+                                <div class="flex">
+                                    <div class="w-20 h-20 bg-[url('https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-4"></div>
+                                    <div class="flex-grow">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h3 class="text-lg font-semibold text-dark">Truffle Infused Risotto</h3>
+                                            <span class="text-primary font-bold">$28</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-3">Creamy Arborio rice with wild mushrooms and black truffle</p>
+                                        <div class="mb-3">
+                                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                                        </div>
+                                        <button class="add-to-cart-btn bg-primary hover:bg-accent text-white px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 w-full" data-id="4" data-name="Truffle Infused Risotto" data-price="28">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Dessert Items -->
+                            <div class="order-item bg-white rounded-2xl p-6 shadow-md" data-category="desserts">
+                                <div class="flex">
+                                    <div class="w-20 h-20 bg-[url('https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1965&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-4"></div>
+                                    <div class="flex-grow">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h3 class="text-lg font-semibold text-dark">Chocolate Lava Cake</h3>
+                                            <span class="text-primary font-bold">$14</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-3">Warm decadent chocolate cake with a molten center</p>
+                                        <div class="mb-3">
+                                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                                        </div>
+                                        <button class="add-to-cart-btn bg-primary hover:bg-accent text-white px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 w-full" data-id="5" data-name="Chocolate Lava Cake" data-price="14">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="order-item bg-white rounded-2xl p-6 shadow-md" data-category="desserts">
+                                <div class="flex">
+                                    <div class="w-20 h-20 bg-[url('https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1964&q=80')] bg-cover bg-center rounded-xl flex-shrink-0 mr-4"></div>
+                                    <div class="flex-grow">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <h3 class="text-lg font-semibold text-dark">Tiramisu</h3>
+                                            <span class="text-primary font-bold">$12</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mb-3">Classic Italian dessert with coffee-soaked ladyfingers</p>
+                                        <div class="mb-3">
+                                            <span class="dietary-tag vegetarian">Vegetarian</span>
+                                        </div>
+                                        <button class="add-to-cart-btn bg-primary hover:bg-accent text-white px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 w-full" data-id="6" data-name="Tiramisu" data-price="12">Add to Cart</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cart Section -->
+                <div class="scroll-animate">
+                    <div class="bg-white rounded-2xl p-6 shadow-lg sticky top-40">
+                        <h2 class="text-2xl font-serif font-bold text-dark mb-6">Your Order</h2>
+                        
+                        <!-- Order Type Selection -->
+                        <div class="mb-6">
+                            <h3 class="text-lg font-semibold text-dark mb-3">Order Type</h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button class="order-type-btn bg-primary text-white py-3 rounded-lg font-medium transition-colors duration-300" data-type="delivery">Delivery</button>
+                                <button class="order-type-btn bg-light text-dark py-3 rounded-lg font-medium transition-colors duration-300" data-type="pickup">Pickup</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Cart Items -->
+                        <div id="cart-items" class="mb-6 max-h-80 overflow-y-auto">
+                            <p class="text-gray-500 text-center py-4">Your cart is empty</p>
+                        </div>
+                        
+                        <!-- Cart Summary -->
+                        <div class="border-t border-gray-200 pt-4 mb-6">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Subtotal</span>
+                                <span id="subtotal" class="font-medium">$0.00</span>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Tax</span>
+                                <span id="tax" class="font-medium">$0.00</span>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Delivery Fee</span>
+                                <span id="delivery-fee" class="font-medium">$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-lg font-bold mt-4 pt-4 border-t border-gray-200">
+                                <span>Total</span>
+                                <span id="total">$0.00</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Checkout Button -->
+                        <button id="checkout-btn" class="bg-primary hover:bg-accent text-white w-full py-4 rounded-full text-lg font-medium transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Proceed to Checkout
+                        </button>
+                        
+                        <!-- Estimated Time -->
+                        <div class="mt-4 text-center text-gray-600 text-sm">
+                            <p>Estimated preparation time: <span id="prep-time">20-30 minutes</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ordering Info Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">How It Works</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Simple steps to get our delicious food delivered to your door or ready for pickup.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center scroll-animate">
+                    <div class="bg-primary/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-2xl font-bold text-primary">1</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-dark mb-3">Browse & Select</h3>
+                    <p class="text-gray-600">Explore our menu and add your favorite items to your cart. Customize your order with special instructions.</p>
+                </div>
+                
+                <div class="text-center scroll-animate">
+                    <div class="bg-primary/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-2xl font-bold text-primary">2</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-dark mb-3">Checkout & Pay</h3>
+                    <p class="text-gray-600">Choose delivery or pickup, enter your information, and securely pay online with your preferred method.</p>
+                </div>
+                
+                <div class="text-center scroll-animate">
+                    <div class="bg-primary/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-2xl font-bold text-primary">3</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-dark mb-3">Enjoy Your Meal</h3>
+                    <p class="text-gray-600">Track your order and receive notifications. For pickup, we'll have your order ready at the specified time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Delivery Info Section -->
+    <section class="py-20 bg-light">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="scroll-animate">
+                    <h2 class="text-4xl font-serif font-bold text-dark mb-6">Delivery & Pickup Information</h2>
+                    <p class="text-lg text-gray-600 mb-6">We offer both delivery and convenient pickup options to suit your needs. Our delivery area covers most of the metropolitan area with a small delivery fee.</p>
+                    
+                    <div class="space-y-4 mb-8">
+                        <div class="flex items-start">
+                            <i class="fas fa-check text-secondary mt-1 mr-3"></i>
+                            <div>
+                                <h4 class="font-semibold text-dark">Delivery Hours</h4>
+                                <p class="text-gray-600">5:00 PM - 9:30 PM daily</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-check text-secondary mt-1 mr-3"></i>
+                            <div>
+                                <h4 class="font-semibold text-dark">Delivery Fee</h4>
+                                <p class="text-gray-600">$3.99 within 5 miles, $5.99 for 5-10 miles</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-check text-secondary mt-1 mr-3"></i>
+                            <div>
+                                <h4 class="font-semibold text-dark">Minimum Order</h4>
+                                <p class="text-gray-600">$25 minimum for delivery orders</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fas fa-check text-secondary mt-1 mr-3"></i>
+                            <div>
+                                <h4 class="font-semibold text-dark">Pickup Hours</h4>
+                                <p class="text-gray-600">4:30 PM - 10:00 PM daily</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-primary text-white p-6 rounded-2xl">
+                        <h4 class="text-lg font-semibold mb-2">Contact-Free Delivery Available</h4>
+                        <p class="text-white/80">Request contact-free delivery in the special instructions during checkout.</p>
+                    </div>
+                </div>
+                
+                <div class="relative scroll-animate">
+                    <div class="bg-[url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1981&q=80')] bg-cover bg-center h-96 lg:h-[500px] rounded-2xl shadow-lg"></div>
+                    <div class="absolute -bottom-6 -left-6 bg-secondary text-dark p-6 rounded-2xl shadow-lg">
+                        <div class="text-center">
+                            <p class="text-3xl font-bold">30 min</p>
+                            <p class="text-lg">Avg. Delivery Time</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Special Offers Section -->
+    <section class="py-20 bg-primary text-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold mb-4">Special Offers</h2>
+                <p class="text-lg max-w-2xl mx-auto">Take advantage of our current promotions and save on your order.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl scroll-animate">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-secondary text-dark px-3 py-1 rounded-full text-sm font-bold mr-3">SAVE 15%</div>
+                        <h3 class="text-xl font-semibold">First Online Order</h3>
+                    </div>
+                    <p class="mb-4">New customers get 15% off their first online order. Use code WELCOME15 at checkout.</p>
+                    <p class="text-white/70 text-sm">Valid for first-time customers only. Minimum $30 order.</p>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm p-8 rounded-2xl scroll-animate">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-secondary text-dark px-3 py-1 rounded-full text-sm font-bold mr-3">FREE DELIVERY</div>
+                        <h3 class="text-xl font-semibold">Orders Over $50</h3>
+                    </div>
+                    <p class="mb-4">Get free delivery on all orders over $50. No code needed - applied automatically at checkout.</p>
+                    <p class="text-white/70 text-sm">Valid for delivery within 10 miles. Cannot be combined with other offers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-16 scroll-animate">
+                    <h2 class="text-4xl font-serif font-bold text-dark mb-4">Online Ordering FAQ</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">Common questions about placing online orders.</p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-light p-6 rounded-2xl scroll-animate">
+                        <h3 class="text-xl font-semibold text-dark mb-3">How far in advance should I place my order?</h3>
+                        <p class="text-gray-600">You can place orders up to 7 days in advance. For same-day orders, we recommend ordering at least 45 minutes before your desired pickup or delivery time.</p>
+                    </div>
+                    
+                    <div class="bg-light p-6 rounded-2xl scroll-animate">
+                        <h3 class="text-xl font-semibold text-dark mb-3">Can I modify or cancel my order after placing it?</h3>
+                        <p class="text-gray-600">You can modify or cancel your order within 10 minutes of placing it by calling us directly at (555) 123-4567. After 10 minutes, we cannot guarantee changes as preparation may have begun.</p>
+                    </div>
+                    
+                    <div class="bg-light p-6 rounded-2xl scroll-animate">
+                        <h3 class="text-xl font-semibold text-dark mb-3">What payment methods do you accept?</h3>
+                        <p class="text-gray-600">We accept all major credit cards (Visa, MasterCard, American Express, Discover), Apple Pay, Google Pay, and PayPal for online orders.</p>
+                    </div>
+                    
+                    <div class="bg-light p-6 rounded-2xl scroll-animate">
+                        <h3 class="text-xl font-semibold text-dark mb-3">Do you offer group ordering or catering?</h3>
+                        <p class="text-gray-600">Yes! For orders of 10+ people or catering needs, please call us directly at (555) 123-4568 or email events@savorybites.com for personalized service.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16 bg-light">
+        <div class="container mx-auto px-6 text-center">
+            <div class="max-w-3xl mx-auto scroll-animate">
+                <h2 class="text-3xl md:text-4xl font-serif font-bold text-dark mb-6">Ready to Order?</h2>
+                <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">Start your order now and experience our delicious cuisine from the comfort of your home.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="#order-menu" class="bg-primary hover:bg-accent text-white px-8 py-4 rounded-full text-lg font-medium transition-colors duration-300">Start Your Order</a>
+                    <a href="menu.html" class="bg-secondary hover:bg-yellow-500 text-dark px-8 py-4 rounded-full text-lg font-medium transition-colors duration-300">View Full Menu</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <div class="scroll-animate">
+                    <h3 class="text-2xl font-serif font-bold text-secondary mb-4">Savory<span class="text-white">Bites</span></h3>
+                    <p class="text-gray-400 mb-6">Experience the art of fine dining with our exquisite cuisine and impeccable service.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-tripadvisor"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="menu.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Our Menu</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">About Us</a></li>
+                        <li><a href="gallery.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Gallery</a></li>
+                        <li><a href="events.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Events</a></li>
+                        <li><a href="careers.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Contact Info</h4>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-secondary mt-1 mr-3"></i>
+                            <span>123 Gourmet Avenue, Culinary District, NY 10001</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone text-secondary mr-3"></i>
+                            <span>(555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope text-secondary mr-3"></i>
+                            <span>info@savorybites.com</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Hours</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex justify-between">
+                            <span>Monday - Thursday</span>
+                            <span>5:00 PM - 10:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Friday - Saturday</span>
+                            <span>5:00 PM - 11:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Sunday</span>
+                            <span>4:00 PM - 9:00 PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 Savory Bites Restaurant. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Scroll animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const scrollElements = document.querySelectorAll('.scroll-animate');
+            
+            const elementInView = (el, dividend = 1) => {
+                const elementTop = el.getBoundingClientRect().top;
+                return (
+                    elementTop <= (window.innerHeight || document.documentElement.clientHeight) / dividend
+                );
+            };
+            
+            const displayScrollElement = (element) => {
+                element.classList.add('animated');
+            };
+            
+            const hideScrollElement = (element) => {
+                element.classList.remove('animated');
+            };
+            
+            const handleScrollAnimation = () => {
+                scrollElements.forEach((el) => {
+                    if (elementInView(el, 1.2)) {
+                        displayScrollElement(el);
+                    } else {
+                        hideScrollElement(el);
+                    }
+                })
+            }
+            
+            // Initialize
+            window.addEventListener('scroll', () => {
+                handleScrollAnimation();
+            });
+            
+            // Trigger once on load
+            handleScrollAnimation();
+        });
+
+        // Shopping cart functionality
+        let cart = [];
+        const cartItems = document.getElementById('cart-items');
+        const subtotalElement = document.getElementById('subtotal');
+        const taxElement = document.getElementById('tax');
+        const deliveryFeeElement = document.getElementById('delivery-fee');
+        const totalElement = document.getElementById('total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const prepTimeElement = document.getElementById('prep-time');
+        let isDelivery = true;
+
+        // Add to cart buttons
+        document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                const name = this.getAttribute('data-name');
+                const price = parseFloat(this.getAttribute('data-price'));
+                
+                // Check if item already in cart
+                const existingItem = cart.find(item => item.id === id);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        id: id,
+                        name: name,
+                        price: price,
+                        quantity: 1
+                    });
+                }
+                
+                updateCart();
+                
+                // Show confirmation
+                this.textContent = 'Added!';
+                this.style.backgroundColor = '#4CAF50';
+                
+                setTimeout(() => {
+                    this.textContent = 'Add to Cart';
+                    this.style.backgroundColor = '';
+                }, 1500);
+            });
+        });
+
+        // Order type selection
+        document.querySelectorAll('.order-type-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.order-type-btn').forEach(btn => {
+                    btn.classList.remove('bg-primary', 'text-white');
+                    btn.classList.add('bg-light', 'text-dark');
+                });
+                
+                this.classList.remove('bg-light', 'text-dark');
+                this.classList.add('bg-primary', 'text-white');
+                
+                isDelivery = this.getAttribute('data-type') === 'delivery';
+                updateCart();
+            });
+        });
+
+        // Category filtering
+        document.querySelectorAll('.category-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.category-btn').forEach(btn => {
+                    btn.classList.remove('active', 'bg-primary', 'text-white');
+                    btn.classList.add('bg-light', 'text-dark');
+                });
+                
+                this.classList.remove('bg-light', 'text-dark');
+                this.classList.add('active', 'bg-primary', 'text-white');
+                
+                const category = this.textContent.toLowerCase();
+                const menuItems = document.querySelectorAll('.order-item');
+                
+                menuItems.forEach(item => {
+                    if (category === 'all items' || item.getAttribute('data-category').includes(category)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Update cart display
+        function updateCart() {
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center py-4">Your cart is empty</p>';
+                checkoutBtn.disabled = true;
+            } else {
+                checkoutBtn.disabled = false;
+                
+                cart.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'cart-item flex justify-between items-center mb-4 pb-4 border-b border-gray-200';
+                    itemElement.innerHTML = `
+                        <div class="flex-grow">
+                            <h4 class="font-medium">${item.name}</h4>
+                            <p class="text-gray-600 text-sm">$${item.price.toFixed(2)}</p>
+                        </div>
+                        <div class="flex items-center">
+                            <button class="quantity-btn decrease w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center" data-id="${item.id}">-</button>
+                            <span class="mx-2 font-medium">${item.quantity}</span>
+                            <button class="quantity-btn increase w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center" data-id="${item.id}">+</button>
+                        </div>
+                    `;
+                    cartItems.appendChild(itemElement);
+                });
+                
+                // Add event listeners to quantity buttons
+                document.querySelectorAll('.quantity-btn.decrease').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        const item = cart.find(item => item.id === id);
+                        
+                        if (item.quantity > 1) {
+                            item.quantity -= 1;
+                        } else {
+                            cart = cart.filter(item => item.id !== id);
+                        }
+                        
+                        updateCart();
+                    });
+                });
+                
+                document.querySelectorAll('.quantity-btn.increase').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        const item = cart.find(item => item.id === id);
+                        item.quantity += 1;
+                        updateCart();
+                    });
+                });
+            }
+            
+            // Calculate totals
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.0875; // 8.75% tax
+            const deliveryFee = isDelivery && subtotal < 50 ? 3.99 : 0;
+            const total = subtotal + tax + deliveryFee;
+            
+            subtotalElement.textContent = `$${subtotal.toFixed(2)}`;
+            taxElement.textContent = `$${tax.toFixed(2)}`;
+            deliveryFeeElement.textContent = isDelivery ? `$${deliveryFee.toFixed(2)}` : '$0.00';
+            totalElement.textContent = `$${total.toFixed(2)}`;
+            
+            // Update prep time based on order size
+            const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            if (itemCount <= 2) {
+                prepTimeElement.textContent = '20-30 minutes';
+            } else if (itemCount <= 5) {
+                prepTimeElement.textContent = '30-40 minutes';
+            } else {
+                prepTimeElement.textContent = '40-50 minutes';
+            }
+        }
+
+        // Checkout button
+        checkoutBtn.addEventListener('click', function() {
+            if (cart.length > 0) {
+                // In a real application, this would redirect to a checkout page
+                alert('In a real application, this would take you to the checkout page with your order details.');
+            }
+        });
+    </script>
+</body>
+</html>

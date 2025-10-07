@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery | Savory Bites</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D4AF37',
+                        accent: '#A52A2A',
+                        dark: '#1a1a1a',
+                        light: '#f5f5f5'
+                    },
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'fadeIn': 'fadeIn 0.8s ease-in-out',
+                        'slideUp': 'slideUp 0.8s ease-out',
+                        'slideInLeft': 'slideInLeft 0.8s ease-out',
+                        'slideInRight': 'slideInRight 0.8s ease-out'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .scroll-animate.animated {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        
+        .gradient-overlay {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), rgba(0,0,0,0.9));
+        }
+        
+        .text-overlay {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .gallery-item {
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .gallery-item img {
+            transition: transform 0.5s ease;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+            padding: 1.5rem;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background-color: #8B4513;
+            color: white;
+        }
+        
+        /* Lightbox Styles */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        
+        .lightbox img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+        }
+        
+        .lightbox-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+        
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            background-color: rgba(0,0,0,0.5);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+        }
+        
+        .lightbox-prev {
+            left: 20px;
+        }
+        
+        .lightbox-next {
+            right: 20px;
+        }
+        
+        .lightbox-caption {
+            color: white;
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body class="font-sans text-dark bg-light">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-sm shadow-sm transition-all duration-300">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl font-serif font-bold text-primary">Savory<span class="text-secondary">Bites</span></a>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-dark hover:text-primary transition-colors duration-300">Home</a>
+                    <a href="menu.html" class="text-dark hover:text-primary transition-colors duration-300">Menu</a>
+                    <a href="about.html" class="text-dark hover:text-primary transition-colors duration-300">About</a>
+                    <a href="reservations.html" class="text-dark hover:text-primary transition-colors duration-300">Reservations</a>
+                    <a href="gallery.html" class="text-primary font-medium border-b-2 border-primary pb-1">Gallery</a>
+                    <a href="contact.html" class="text-dark hover:text-primary transition-colors duration-300">Contact</a>
+                </div>
+                
+                <div class="hidden md:flex space-x-4">
+                    <a href="reservations.html" class="bg-primary text-white px-5 py-2 rounded-full hover:bg-accent transition-colors duration-300">Reserve Table</a>
+                    <a href="order.html" class="bg-secondary text-dark px-5 py-2 rounded-full hover:bg-yellow-500 transition-colors duration-300">Order Online</a>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-dark focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 py-4 border-t border-gray-200">
+                <div class="flex flex-col space-y-4">
+                    <a href="index.html" class="text-dark hover:text-primary transition-colors duration-300">Home</a>
+                    <a href="menu.html" class="text-dark hover:text-primary transition-colors duration-300">Menu</a>
+                    <a href="about.html" class="text-dark hover:text-primary transition-colors duration-300">About</a>
+                    <a href="reservations.html" class="text-dark hover:text-primary transition-colors duration-300">Reservations</a>
+                    <a href="gallery.html" class="text-primary font-medium">Gallery</a>
+                    <a href="contact.html" class="text-dark hover:text-primary transition-colors duration-300">Contact</a>
+                    <div class="pt-2 flex space-x-4">
+                        <a href="reservations.html" class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-accent transition-colors duration-300">Reserve Table</a>
+                        <a href="order.html" class="bg-secondary text-dark px-4 py-2 rounded-full text-sm hover:bg-yellow-500 transition-colors duration-300">Order Online</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Gallery Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-40 md:pb-28 flex items-center justify-center text-white overflow-hidden">
+        <div class="absolute inset-0 gradient-overlay"></div>
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center parallax"></div>
+        
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-6 scroll-animate text-overlay">
+            <h1 class="text-4xl md:text-6xl font-serif font-bold mb-6 animate-slideUp">Our <span class="text-secondary">Gallery</span></h1>
+            <p class="text-lg md:text-xl mb-10 max-w-2xl mx-auto animate-slideUp">A visual journey through our restaurant, cuisine, and memorable dining experiences.</p>
+        </div>
+    </section>
+
+    <!-- Gallery Filter -->
+    <section class="py-10 bg-white sticky top-20 z-40 shadow-sm">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-wrap justify-center gap-4 scroll-animate">
+                <button class="filter-btn active bg-primary text-white px-5 py-2 rounded-full transition-all duration-300" data-filter="all">All</button>
+                <button class="filter-btn bg-light hover:bg-primary hover:text-white px-5 py-2 rounded-full transition-all duration-300" data-filter="food">Food</button>
+                <button class="filter-btn bg-light hover:bg-primary hover:text-white px-5 py-2 rounded-full transition-all duration-300" data-filter="interior">Interior</button>
+                <button class="filter-btn bg-light hover:bg-primary hover:text-white px-5 py-2 rounded-full transition-all duration-300" data-filter="events">Events</button>
+                <button class="filter-btn bg-light hover:bg-primary hover:text-white px-5 py-2 rounded-full transition-all duration-300" data-filter="team">Our Team</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Grid -->
+    <section class="py-16 bg-light">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Food Images -->
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="food">
+                    <img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80" alt="Truffle Infused Risotto" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Truffle Infused Risotto</h3>
+                        <p class="text-white/80">Creamy Arborio rice with wild mushrooms and black truffle</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="food">
+                    <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80" alt="Herb-Crusted Rack of Lamb" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Herb-Crusted Rack of Lamb</h3>
+                        <p class="text-white/80">Tender lamb with rosemary and thyme crust</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="food">
+                    <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1965&q=80" alt="Chocolate Lava Cake" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Chocolate Lava Cake</h3>
+                        <p class="text-white/80">Decadent molten chocolate with vanilla bean ice cream</p>
+                    </div>
+                </div>
+                
+                <!-- Interior Images -->
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="interior">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Main Dining Room" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Main Dining Room</h3>
+                        <p class="text-white/80">Elegant ambiance with warm lighting and comfortable seating</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="interior">
+                    <img src="https://images.unsplash.com/photo-1559329007-40df8a9345d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Bar Area" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Bar Area</h3>
+                        <p class="text-white/80">Our curated wine and cocktail selection</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="interior">
+                    <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80" alt="Private Dining Room" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Private Dining Room</h3>
+                        <p class="text-white/80">Perfect for special occasions and events</p>
+                    </div>
+                </div>
+                
+                <!-- Events Images -->
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="events">
+                    <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80" alt="Wedding Celebration" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Wedding Celebration</h3>
+                        <p class="text-white/80">An unforgettable reception dinner</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="events">
+                    <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Corporate Event" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Corporate Event</h3>
+                        <p class="text-white/80">Hosting business dinners and celebrations</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="events">
+                    <img src="https://images.unsplash.com/photo-1559305616-9221ca8d0b87?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Wine Tasting Event" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Wine Tasting Event</h3>
+                        <p class="text-white/80">Monthly curated wine experiences</p>
+                    </div>
+                </div>
+                
+                <!-- Team Images -->
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="team">
+                    <img src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Chef Marco Bellini" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Chef Marco Bellini</h3>
+                        <p class="text-white/80">Our executive chef preparing signature dishes</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="team">
+                    <img src="https://images.unsplash.com/photo-1583394293214-28ded15ee548?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2080&q=80" alt="Our Service Team" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Our Service Team</h3>
+                        <p class="text-white/80">Dedicated to providing exceptional dining experiences</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item relative rounded-2xl overflow-hidden bg-white shadow-md scroll-animate" data-category="team">
+                    <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Kitchen Team" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold">Kitchen Team</h3>
+                        <p class="text-white/80">Our talented chefs crafting culinary masterpieces</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12 scroll-animate">
+                <button id="load-more" class="bg-primary hover:bg-accent text-white px-8 py-3 rounded-full font-medium transition-colors duration-300">Load More Images</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instagram Section -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold text-dark mb-4">Follow Us on Instagram</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">See more of our daily specials, behind-the-scenes moments, and customer experiences.</p>
+                <div class="mt-6">
+                    <a href="#" class="inline-flex items-center bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-full font-medium transition-all duration-300 hover:scale-105">
+                        <i class="fab fa-instagram mr-2"></i> @SavoryBitesRestaurant
+                    </a>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="aspect-square bg-[url('https://images.unsplash.com/photo-1563379926898-05f4575a45d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center rounded-lg scroll-animate"></div>
+                <div class="aspect-square bg-[url('https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1964&q=80')] bg-cover bg-center rounded-lg scroll-animate"></div>
+                <div class="aspect-square bg-[url('https://images.unsplash.com/photo-1499636136210-6f4ee915583e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1964&q=80')] bg-cover bg-center rounded-lg scroll-animate"></div>
+                <div class="aspect-square bg-[url('https://images.unsplash.com/photo-1488477181946-6428a0291777?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80')] bg-cover bg-center rounded-lg scroll-animate"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-20 bg-primary text-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl font-serif font-bold mb-4">Guest Experiences</h2>
+                <p class="text-lg max-w-2xl mx-auto">See what our guests are saying about their dining experiences.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white/10 backdrop-blur-sm p-6 rounded-2xl scroll-animate">
+                    <div class="flex items-center mb-4">
+                        <div class="text-secondary text-xl">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="mb-6 italic">"The ambiance was perfect for our anniversary dinner. The food was exceptional and the service impeccable. We'll definitely be back!"</p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gray-300 rounded-full mr-4"></div>
+                        <div>
+                            <p class="font-semibold">Jennifer & Michael</p>
+                            <p class="text-white/70">Celebrated Anniversary</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm p-6 rounded-2xl scroll-animate">
+                    <div class="flex items-center mb-4">
+                        <div class="text-secondary text-xl">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="mb-6 italic">"We hosted our company holiday party here and everything was perfect. The private dining room was beautiful and the food was a hit with everyone."</p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gray-300 rounded-full mr-4"></div>
+                        <div>
+                            <p class="font-semibold">Robert Chen</p>
+                            <p class="text-white/70">Corporate Event</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-sm p-6 rounded-2xl scroll-animate">
+                    <div class="flex items-center mb-4">
+                        <div class="text-secondary text-xl">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                    </div>
+                    <p class="mb-6 italic">"The attention to detail in both the food presentation and restaurant decor is remarkable. Each dish was a work of art that tasted even better than it looked."</p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gray-300 rounded-full mr-4"></div>
+                        <div>
+                            <p class="font-semibold">Sarah Johnson</p>
+                            <p class="text-white/70">Food Blogger</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16 bg-light">
+        <div class="container mx-auto px-6 text-center">
+            <div class="max-w-3xl mx-auto scroll-animate">
+                <h2 class="text-3xl md:text-4xl font-serif font-bold text-dark mb-6">Ready to Experience Savory Bites?</h2>
+                <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">Book your table today and create your own memorable dining experience.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="reservations.html" class="bg-primary hover:bg-accent text-white px-8 py-4 rounded-full text-lg font-medium transition-colors duration-300">Make a Reservation</a>
+                    <a href="menu.html" class="bg-secondary hover:bg-yellow-500 text-dark px-8 py-4 rounded-full text-lg font-medium transition-colors duration-300">View Our Menu</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox">
+        <div class="lightbox-content">
+            <span class="lightbox-close">&times;</span>
+            <div class="lightbox-nav lightbox-prev">
+                <i class="fas fa-chevron-left"></i>
+            </div>
+            <div class="lightbox-nav lightbox-next">
+                <i class="fas fa-chevron-right"></i>
+            </div>
+            <img src="" alt="" id="lightbox-img">
+            <div id="lightbox-caption" class="lightbox-caption"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white pt-16 pb-8">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <div class="scroll-animate">
+                    <h3 class="text-2xl font-serif font-bold text-secondary mb-4">Savory<span class="text-white">Bites</span></h3>
+                    <p class="text-gray-400 mb-6">Experience the art of fine dining with our exquisite cuisine and impeccable service.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                            <i class="fab fa-tripadvisor"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="menu.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Our Menu</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">About Us</a></li>
+                        <li><a href="gallery.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Gallery</a></li>
+                        <li><a href="events.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Events</a></li>
+                        <li><a href="careers.html" class="text-gray-400 hover:text-secondary transition-colors duration-300">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Contact Info</h4>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-secondary mt-1 mr-3"></i>
+                            <span>123 Gourmet Avenue, Culinary District, NY 10001</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone text-secondary mr-3"></i>
+                            <span>(555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope text-secondary mr-3"></i>
+                            <span>info@savorybites.com</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="scroll-animate">
+                    <h4 class="text-lg font-semibold mb-6">Hours</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex justify-between">
+                            <span>Monday - Thursday</span>
+                            <span>5:00 PM - 10:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Friday - Saturday</span>
+                            <span>5:00 PM - 11:00 PM</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Sunday</span>
+                            <span>4:00 PM - 9:00 PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 Savory Bites Restaurant. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Scroll animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const scrollElements = document.querySelectorAll('.scroll-animate');
+            
+            const elementInView = (el, dividend = 1) => {
+                const elementTop = el.getBoundingClientRect().top;
+                return (
+                    elementTop <= (window.innerHeight || document.documentElement.clientHeight) / dividend
+                );
+            };
+            
+            const displayScrollElement = (element) => {
+                element.classList.add('animated');
+            };
+            
+            const hideScrollElement = (element) => {
+                element.classList.remove('animated');
+            };
+            
+            const handleScrollAnimation = () => {
+                scrollElements.forEach((el) => {
+                    if (elementInView(el, 1.2)) {
+                        displayScrollElement(el);
+                    } else {
+                        hideScrollElement(el);
+                    }
+                })
+            }
+            
+            // Initialize
+            window.addEventListener('scroll', () => {
+                handleScrollAnimation();
+            });
+            
+            // Trigger once on load
+            handleScrollAnimation();
+        });
+
+        // Gallery Filter
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('active', 'bg-primary', 'text-white');
+                    btn.classList.add('bg-light', 'text-dark');
+                });
+                
+                // Add active class to clicked button
+                this.classList.remove('bg-light', 'text-dark');
+                this.classList.add('active', 'bg-primary', 'text-white');
+                
+                const filterValue = this.getAttribute('data-filter');
+                
+                // Show/hide gallery items based on filter
+                galleryItems.forEach(item => {
+                    if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
+                        item.style.display = 'block';
+                        setTimeout(() => {
+                            item.style.opacity = '1';
+                            item.style.transform = 'scale(1)';
+                        }, 100);
+                    } else {
+                        item.style.opacity = '0';
+                        item.style.transform = 'scale(0.8)';
+                        setTimeout(() => {
+                            item.style.display = 'none';
+                        }, 300);
+                    }
+                });
+            });
+        });
+
+        // Lightbox functionality
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const lightboxClose = document.querySelector('.lightbox-close');
+        const lightboxPrev = document.querySelector('.lightbox-prev');
+        const lightboxNext = document.querySelector('.lightbox-next');
+        
+        let currentImageIndex = 0;
+        const images = Array.from(galleryItems).map(item => ({
+            src: item.querySelector('img').src,
+            alt: item.querySelector('img').alt,
+            caption: item.querySelector('.gallery-overlay h3').textContent
+        }));
+        
+        // Open lightbox when gallery item is clicked
+        galleryItems.forEach((item, index) => {
+            item.addEventListener('click', function() {
+                currentImageIndex = index;
+                updateLightbox();
+                lightbox.style.display = 'flex';
+            });
+        });
+        
+        // Close lightbox
+        lightboxClose.addEventListener('click', function() {
+            lightbox.style.display = 'none';
+        });
+        
+        // Navigate lightbox
+        lightboxPrev.addEventListener('click', function() {
+            currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+            updateLightbox();
+        });
+        
+        lightboxNext.addEventListener('click', function() {
+            currentImageIndex = (currentImageIndex + 1) % images.length;
+            updateLightbox();
+        });
+        
+        // Close lightbox when clicking outside the image
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox) {
+                lightbox.style.display = 'none';
+            }
+        });
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (lightbox.style.display === 'flex') {
+                if (e.key === 'Escape') {
+                    lightbox.style.display = 'none';
+                } else if (e.key === 'ArrowLeft') {
+                    currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+                    updateLightbox();
+                } else if (e.key === 'ArrowRight') {
+                    currentImageIndex = (currentImageIndex + 1) % images.length;
+                    updateLightbox();
+                }
+            }
+        });
+        
+        function updateLightbox() {
+            lightboxImg.src = images[currentImageIndex].src;
+            lightboxImg.alt = images[currentImageIndex].alt;
+            lightboxCaption.textContent = images[currentImageIndex].caption;
+        }
+
+        // Load more images (simulated)
+        document.getElementById('load-more').addEventListener('click', function() {
+            // In a real application, this would load more images from a server
+            // For this demo, we'll just show an alert
+            alert('More images would be loaded in a real application. This is a demo.');
+        });
+    </script>
+</body>
+</html>
